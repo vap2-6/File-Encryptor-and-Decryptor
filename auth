@@ -460,34 +460,7 @@
     cursor: pointer;
   }
 
-  /* encryption running ticker */
-  .ticker {
-    position: fixed;
-    bottom: 0; left: 0; right: 0;
-    height: 28px;
-    background: rgba(0,0,0,0.6);
-    border-top: 1px solid rgba(0,255,200,0.08);
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    z-index: 10;
-  }
 
-  .ticker-inner {
-    display: flex;
-    gap: 60px;
-    white-space: nowrap;
-    animation: scroll-x 28s linear infinite;
-    font-family: var(--mono);
-    font-size: 0.62rem;
-    color: rgba(0,255,200,0.35);
-    letter-spacing: 0.1em;
-  }
-
-  @keyframes scroll-x {
-    from { transform: translateX(0); }
-    to   { transform: translateX(-50%); }
-  }
 
   /* Animations */
   @keyframes fadeUp {
@@ -498,11 +471,18 @@
   /* Hex grid background */
   .hex-bg {
     position: fixed;
-    inset: 0;
+    inset: -60px;
     z-index: 0;
     opacity: 0.03;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100'%3E%3Cpath d='M28 66L0 50V16L28 0l28 16v34L28 66zM28 100L0 84V50l28-16 28 16v34L28 100z' fill='none' stroke='%2300ffc8' stroke-width='1'/%3E%3C/svg%3E");
     background-size: 56px 100px;
+    will-change: transform;
+    transition: transform 0.1s ease-out;
+  }
+
+  #starfield {
+    will-change: transform;
+    transition: transform 0.12s ease-out;
   }
 
   /* Responsive */
@@ -681,13 +661,7 @@
   </section>
 </div>
 
-<!-- Bottom ticker -->
-<div class="ticker">
-  <div class="ticker-inner">
-    <span>AES-256-GCM ACTIVE</span><span>ZERO-KNOWLEDGE ARCHITECTURE</span><span>END-TO-END ENCRYPTION</span><span>RSA-4096 KEY EXCHANGE</span><span>CHACHA20-POLY1305 AVAILABLE</span><span>LOCAL KEY DERIVATION</span><span>PBKDF2 · ARGON2 SUPPORTED</span><span>NO SERVER-SIDE STORAGE</span>
-    <span>AES-256-GCM ACTIVE</span><span>ZERO-KNOWLEDGE ARCHITECTURE</span><span>END-TO-END ENCRYPTION</span><span>RSA-4096 KEY EXCHANGE</span><span>CHACHA20-POLY1305 AVAILABLE</span><span>LOCAL KEY DERIVATION</span><span>PBKDF2 · ARGON2 SUPPORTED</span><span>NO SERVER-SIDE STORAGE</span>
-  </div>
-</div>
+
 
 <script>
   // Starfield
@@ -722,6 +696,38 @@
     canvas.width = window.innerWidth;
     canvas.height = window.innerHeight;
   });
+
+  // 3D Parallax — background moves opposite to cursor
+  const hexBg = document.querySelector('.hex-bg');
+  let curX = 0, curY = 0;
+  let tgX = 0, tgY = 0;
+
+  document.addEventListener('mousemove', (e) => {
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight / 2;
+    // Normalized -1 to 1
+    tgX = (e.clientX - cx) / cx;
+    tgY = (e.clientY - cy) / cy;
+  });
+
+  function parallaxLoop() {
+    // Smooth lerp
+    curX += (tgX - curX) * 0.06;
+    curY += (tgY - curY) * 0.06;
+
+    // Stars move opposite direction — stronger depth
+    const sX = -curX * 28;
+    const sY = -curY * 28;
+    canvas.style.transform = `translate(${sX}px, ${sY}px) scale(1.06)`;
+
+    // Hex grid moves opposite too — slightly slower for depth layering
+    const hX = -curX * 14;
+    const hY = -curY * 14;
+    hexBg.style.transform = `translate(${hX}px, ${hY}px)`;
+
+    requestAnimationFrame(parallaxLoop);
+  }
+  parallaxLoop();
 
   // Tab switching
   function switchTab(tab) {
